@@ -15,6 +15,9 @@ export default function ExpenseForm({
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
 
+  // Toast message
+  const [toast, setToast] = useState("");
+
   // Fill the form when editing an existing expense
   useEffect(() => {
     if (editingExpense) {
@@ -25,6 +28,17 @@ export default function ExpenseForm({
       setNote(editingExpense.note || "");
     }
   }, [editingExpense]);
+
+  // Automatically hide toast after 3 seconds
+  useEffect(() => {
+    if (!toast) return;
+
+    const timer = setTimeout(() => {
+      setToast("");
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   // Different placeholder based on category
   const getPlaceholder = () => {
@@ -71,7 +85,16 @@ export default function ExpenseForm({
       note: note.trim()
     };
 
+    // Save expense
     onAdd(expense);
+
+    // Show success message
+    setToast(
+      editingExpense
+        ? "✓ Expense updated successfully!"
+        : "Expense added successfully! ✅"
+    );
+
     resetForm();
   };
 
@@ -82,6 +105,15 @@ export default function ExpenseForm({
 
   return (
     <div className="panel expense-form">
+
+      {/* Success Toast */}
+      {toast && (
+        <div className="toast-message" role="status">
+          <span className="toast-icon">✓</span>
+          {toast}
+        </div>
+      )}
+
       <h2>{editingExpense ? "Edit Expense" : "Add Expense"}</h2>
 
       <form onSubmit={handleSubmit}>
@@ -109,7 +141,7 @@ export default function ExpenseForm({
           required
         />
 
-        {/* Show meal options only for Infosys Campus Food */}
+        {/* Meal options for Infosys Campus Food */}
         {category === "Infosys Campus Food" && (
           <>
             <label>Meal</label>
@@ -180,6 +212,7 @@ export default function ExpenseForm({
           {editingExpense ? "Update Expense" : "+ Save Expense"}
         </button>
 
+        {/* Cancel Editing */}
         {editingExpense && (
           <button
             className="cancel-button"
