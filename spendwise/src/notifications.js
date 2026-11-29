@@ -43,15 +43,16 @@ export async function enableDailyReminder() {
   await navigator.serviceWorker.ready;
 
   // Check existing subscription
-  let subscription = await registration.pushManager.getSubscription();
+ let subscription = await registration.pushManager.getSubscription();
 
-  // Create new subscription if needed
-  if (!subscription) {
-    subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-    });
-  }
+if (subscription) {
+  await subscription.unsubscribe();
+}
+
+subscription = await registration.pushManager.subscribe({
+  userVisibleOnly: true,
+  applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+});
 
   // Save subscription to Netlify backend
   const response = await fetch("/.netlify/functions/subscribe", {
