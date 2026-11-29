@@ -1,6 +1,8 @@
-
 import { getStore } from "@netlify/blobs";
-import webpush from "web-push";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const webpush = require("web-push");
 
 webpush.setVapidDetails(
   "mailto:YOUR_EMAIL@gmail.com",
@@ -40,10 +42,11 @@ export default async () => {
           notificationPayload
         );
 
+        console.log("Notification sent successfully:", blob.key);
+
       } catch (error) {
         console.error("Push failed:", error);
 
-        // Remove expired subscriptions
         if (error.statusCode === 404 || error.statusCode === 410) {
           await store.delete(blob.key);
           console.log("Removed expired subscription:", blob.key);
@@ -56,6 +59,7 @@ export default async () => {
     return new Response("Daily reminders sent", {
       status: 200
     });
+
   } catch (error) {
     console.error("Daily reminder function error:", error);
 
