@@ -1,8 +1,5 @@
 import { getStore } from "@netlify/blobs";
-import { createRequire } from "node:module";
-
-const require = createRequire(import.meta.url);
-const webpush = require("web-push");
+import * as webpush from "web-push";
 
 webpush.setVapidDetails(
   "mailto:YOUR_EMAIL@gmail.com",
